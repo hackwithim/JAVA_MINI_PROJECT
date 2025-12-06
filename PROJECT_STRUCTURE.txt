@@ -1,0 +1,349 @@
+ONLINE EXAMINATION SYSTEM - PROJECT STRUCTURE
+=============================================
+
+Root Directory
+│
+├── src/                                    [Source Code]
+│   ├── Main.java                          Entry point, coordinates GUI and logic
+│   │
+│   ├── model/                             [Data Models]
+│   │   ├── Question.java                  Abstract base class for questions
+│   │   ├── MCQQuestion.java               Multiple choice question implementation
+│   │   ├── TrueFalseQuestion.java         True/false question implementation
+│   │   └── Exam.java                      Exam state, answers, scoring logic
+│   │
+│   ├── service/                           [Business Logic]
+│   │   ├── QuestionLoader.java            Loads questions from JSON file
+│   │   └── ResultSaver.java               Saves results to CSV file
+│   │
+│   ├── exception/                         [Custom Exceptions]
+│   │   ├── QuestionLoadException.java     Exception for question loading errors
+│   │   └── InvalidAnswerException.java    Exception for validation errors
+│   │
+│   └── gui/                               [User Interface]
+│       ├── MainWindow.java                Main frame with CardLayout
+│       ├── StartPanel.java                Welcome screen, name input
+│       ├── QuestionPanel.java             Question display, navigation, timer
+│       └── ResultPanel.java               Results display, detailed feedback
+│
+├── bin/                                    [Compiled Classes]
+│   ├── Main.class
+│   ├── model/
+│   │   ├── Question.class
+│   │   ├── MCQQuestion.class
+│   │   ├── TrueFalseQuestion.class
+│   │   └── Exam.class
+│   ├── service/
+│   │   ├── QuestionLoader.class
+│   │   └── ResultSaver.class
+│   ├── exception/
+│   │   ├── QuestionLoadException.class
+│   │   └── InvalidAnswerException.class
+│   └── gui/
+│       ├── MainWindow.class
+│       ├── StartPanel.class
+│       ├── QuestionPanel.class
+│       └── ResultPanel.class
+│
+├── questions.json                          [Sample Questions]
+│   └── 10 Java programming questions (7 MCQ, 3 T/F)
+│
+├── results.csv                             [Generated Results]
+│   └── Created automatically after test submission
+│
+├── compile.bat                             [Build Script]
+│   └── Compiles all Java files to bin/
+│
+├── run.bat                                 [Run Script]
+│   └── Executes the compiled application
+│
+├── .gitignore                              [Git Configuration]
+│   └── Excludes bin/, *.class, results.csv
+│
+└── Documentation/
+    ├── README.md                           Main project documentation
+    ├── PROJECT_REPORT.md                   Detailed technical report
+    ├── QUICK_START.md                      User guide
+    ├── FEATURES.md                         Complete feature list
+    ├── TEST_SCENARIOS.md                   Testing guide
+    ├── SUBMISSION_CHECKLIST.md             Pre-submission checklist
+    └── PROJECT_STRUCTURE.txt               This file
+
+
+CLASS RELATIONSHIPS
+===================
+
+Question (Abstract)
+    ↑
+    ├── MCQQuestion
+    │   └── Has: List<String> options, int correctOptionIndex
+    │   └── Implements: isCorrect(), getType(), getDisplayOptions()
+    │
+    └── TrueFalseQuestion
+        └── Has: boolean correctAnswer
+        └── Implements: isCorrect(), getType(), getDisplayOptions()
+
+Exam
+    └── Has: List<Question>, Map<String, String> userAnswers
+    └── Uses: Question polymorphically for evaluation
+
+QuestionLoader
+    └── Creates: List<Question> from JSON file
+    └── Throws: QuestionLoadException
+
+ResultSaver
+    └── Uses: Exam to save results to CSV
+    └── Throws: IOException
+
+MainWindow
+    └── Contains: StartPanel, QuestionPanel, ResultPanel
+    └── Uses: CardLayout for panel switching
+
+StartPanel
+    └── Collects: Candidate name
+    └── Triggers: Test start
+
+QuestionPanel
+    └── Displays: Questions with navigation
+    └── Uses: Exam to record answers
+    └── Has: Timer, Progress bar
+
+ResultPanel
+    └── Displays: Exam results
+    └── Uses: ResultSaver to persist data
+
+
+DATA FLOW
+=========
+
+1. Application Start
+   Main.java
+   └─> QuestionLoader.loadFromJSON("questions.json")
+       └─> Returns List<Question>
+       └─> Handles QuestionLoadException
+
+2. Test Start
+   StartPanel
+   └─> User enters name
+   └─> Creates new Exam(questions, name)
+   └─> Switches to QuestionPanel
+
+3. Taking Test
+   QuestionPanel
+   └─> Displays Question (polymorphic)
+   └─> User selects answer
+   └─> Exam.recordAnswer(questionId, answer)
+   └─> Navigation updates display
+   └─> Timer tracks elapsed time
+
+4. Submission
+   QuestionPanel
+   └─> Validates answers (throws InvalidAnswerException if needed)
+   └─> Exam.finishExam()
+   └─> Switches to ResultPanel
+
+5. Results
+   ResultPanel
+   └─> Exam.calculateScore() (uses polymorphic isCorrect())
+   └─> Displays detailed results
+   └─> ResultSaver.saveResult(exam)
+       └─> Writes to results.csv
+
+
+KEY DESIGN PATTERNS
+===================
+
+1. Template Method Pattern
+   - Question.isCorrect() is abstract
+   - Subclasses provide specific implementation
+
+2. Strategy Pattern
+   - Different question types have different evaluation strategies
+
+3. MVC-like Architecture
+   - Model: Question, Exam
+   - View: GUI panels
+   - Controller: Main, service classes
+
+4. Singleton-like Behavior
+   - MainWindow manages single instance of each panel
+
+5. Observer Pattern (implicit)
+   - GUI components respond to user actions
+   - Timer updates display
+
+
+FILE FORMATS
+============
+
+questions.json:
+[
+  {
+    "type": "MCQ",
+    "id": "Q1",
+    "text": "Question text?",
+    "marks": 1,
+    "options": ["A", "B", "C", "D"],
+    "correct": 1
+  },
+  {
+    "type": "TF",
+    "id": "Q2",
+    "text": "Statement?",
+    "marks": 1,
+    "correct": true
+  }
+]
+
+results.csv:
+Candidate Name,Date,Time,Total Questions,Correct Answers,Score,Total Marks,Percentage,Time Taken (seconds)
+John Doe,2024-12-06,14:30:45,10,8,8,10,80.00,245
+
+
+COMPILATION & EXECUTION
+========================
+
+Compile:
+  javac -d bin src\model\*.java src\exception\*.java src\service\*.java src\gui\*.java src\Main.java
+
+Run:
+  java -cp bin Main
+
+Or use:
+  compile.bat
+  run.bat
+
+
+DEPENDENCIES
+============
+
+External Libraries: NONE
+- Uses only Java Standard Library
+- Swing for GUI
+- java.io for file operations
+- java.util for collections
+
+Java Version: 8 or higher
+
+
+EXTENSIBILITY
+=============
+
+To add new question type:
+1. Create new class extending Question
+2. Implement isCorrect(), getType(), getDisplayOptions()
+3. Update QuestionLoader to parse new type
+4. No changes needed to Exam or GUI!
+
+To add new features:
+- Database: Replace QuestionLoader and ResultSaver
+- Timer limit: Add countdown in QuestionPanel
+- Admin panel: Create new AdminPanel class
+- Web UI: Keep model/service, replace GUI with web framework
+
+
+TESTING APPROACH
+================
+
+Manual Testing:
+- All features tested through GUI
+- Edge cases verified
+- Error handling confirmed
+
+Automated Testing (Future):
+- JUnit tests for model classes
+- Test question evaluation logic
+- Test score calculation
+- Mock file operations
+
+Integration Testing:
+- End-to-end test flow
+- File I/O operations
+- GUI interactions
+
+
+PERFORMANCE CONSIDERATIONS
+===========================
+
+- Efficient question loading (single file read)
+- Minimal memory usage (stores only answers, not full history)
+- Fast navigation (no re-computation)
+- Lazy evaluation (score calculated only on submission)
+- Scalable to 100+ questions
+
+
+SECURITY CONSIDERATIONS
+========================
+
+- Input validation (name, answers)
+- File path validation
+- Exception handling prevents crashes
+- No SQL injection (no database)
+- No sensitive data stored
+
+
+ACCESSIBILITY
+=============
+
+- Keyboard navigation supported
+- Clear visual hierarchy
+- Readable fonts and colors
+- Scrollable content
+- Color-coded results (with text indicators)
+
+
+FUTURE ENHANCEMENTS
+===================
+
+Priority 1:
+- Question randomization
+- Time limit with auto-submit
+- Question categories
+
+Priority 2:
+- Database integration
+- Admin panel for question management
+- User authentication
+
+Priority 3:
+- Web interface
+- Mobile app
+- Analytics dashboard
+- Export to PDF
+
+
+PROJECT STATISTICS
+==================
+
+Total Files: 20+
+Total Classes: 13
+Total Methods: 80+
+Lines of Code: ~1,500
+Documentation: 6 files
+Test Scenarios: 15+
+
+Packages: 4
+- model (4 classes)
+- service (2 classes)
+- exception (2 classes)
+- gui (4 classes)
+- default (1 class - Main)
+
+
+CREDITS
+=======
+
+Project: Online Examination System
+Language: Java
+Framework: Swing
+Architecture: MVC-like
+Design: Object-Oriented
+Date: December 2024
+
+Features:
+✓ Inheritance & Polymorphism
+✓ Exception Handling
+✓ GUI with Swing
+✓ File I/O (JSON, CSV)
+✓ Timer & Progress Tracking
+✓ Comprehensive Documentation

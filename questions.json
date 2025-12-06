@@ -1,0 +1,78 @@
+[
+  {
+    "type": "MCQ",
+    "id": "Q1",
+    "text": "What is the primary purpose of Java Virtual Machine (JVM)?",
+    "marks": 1,
+    "options": ["Compile Java code", "Execute bytecode", "Debug programs", "Design interfaces"],
+    "correct": 1
+  },
+  {
+    "type": "MCQ",
+    "id": "Q2",
+    "text": "Which keyword is used to inherit a class in Java?",
+    "marks": 1,
+    "options": ["implements", "extends", "inherits", "super"],
+    "correct": 1
+  },
+  {
+    "type": "TF",
+    "id": "Q3",
+    "text": "Java supports multiple inheritance through classes.",
+    "marks": 1,
+    "correct": false
+  },
+  {
+    "type": "MCQ",
+    "id": "Q4",
+    "text": "Which of the following is NOT a Java access modifier?",
+    "marks": 1,
+    "options": ["public", "private", "protected", "package"],
+    "correct": 3
+  },
+  {
+    "type": "TF",
+    "id": "Q5",
+    "text": "An abstract class can be instantiated directly in Java.",
+    "marks": 1,
+    "correct": false
+  },
+  {
+    "type": "MCQ",
+    "id": "Q6",
+    "text": "What is the output of: System.out.println(10 + 20 + \"Hello\");",
+    "marks": 1,
+    "options": ["1020Hello", "30Hello", "Hello1020", "Hello30"],
+    "correct": 1
+  },
+  {
+    "type": "MCQ",
+    "id": "Q7",
+    "text": "Which exception is thrown when dividing by zero in Java?",
+    "marks": 1,
+    "options": ["NullPointerException", "ArithmeticException", "NumberFormatException", "IllegalArgumentException"],
+    "correct": 1
+  },
+  {
+    "type": "TF",
+    "id": "Q8",
+    "text": "The finally block is always executed regardless of whether an exception is thrown.",
+    "marks": 1,
+    "correct": true
+  },
+  {
+    "type": "MCQ",
+    "id": "Q9",
+    "text": "Which collection class allows duplicate elements and maintains insertion order?",
+    "marks": 1,
+    "options": ["HashSet", "TreeSet", "ArrayList", "HashMap"],
+    "correct": 2
+  },
+  {
+    "type": "TF",
+    "id": "Q10",
+    "text": "In Java, String objects are mutable.",
+    "marks": 1,
+    "correct": false
+  }
+]

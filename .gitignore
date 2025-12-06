@@ -1,0 +1,7 @@
+bin/
+*.class
+results.csv
+.DS_Store
+*.iml
+.idea/
+out/
